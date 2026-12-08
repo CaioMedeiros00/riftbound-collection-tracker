@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riftbound Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" class="logo">
+      <span>Riftbound <b>Collection</b></span>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-view="collection" class="on">Collection</button>
+      <button data-view="decks">Decks</button>
+    </nav>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" class="search-icon"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+      <input id="q" type="text" placeholder="Search cards…" autocomplete="off" spellcheck="false">
+      <kbd class="search-kbd">/</kbd>
+      <div class="search-hint" id="searchHint"><kbd>Enter</kbd> select first result · <kbd>Shift+Enter</kbd> add a copy of it</div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="actions">
+      <button class="btn ghost" data-action="sync" title="Download the latest card list">
+        <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.5A10 10 0 0 0 2.1 11h2A8 8 0 0 1 12 4Zm7.9 9A8 8 0 0 1 4.6 15H7v-2H1v6h2v-2.5A10 10 0 0 0 21.9 13h-2Z"/></svg>
+        Sync
+      </button>
+      <div class="menu">
+        <button class="btn ghost icon" id="menuBtn" title="More">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+        <div class="menu-pop" id="menuPop">
+          <button data-action="downloadImages">Download all images (offline)</button>
+          <button data-action="importCsv">Import collection CSV…</button>
+          <button data-action="exportCsv">Export collection CSV…</button>
+          <hr>
+          <button data-action="createShortcut">Create desktop shortcut</button>
+          <button data-action="openDataFolder">Open my data folder</button>
+          <hr>
+          <button data-action="shortcuts">Keyboard shortcuts</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="viewDecks" hidden>
+    <aside class="side deck-side">
+      <button class="btn primary wide" id="newDeck">
+        <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        New deck
+      </button>
+      <h3>Saved decks</h3>
+      <div class="deck-list" id="deckList"></div>
+    </aside>
+
+    <main class="deck-main" id="deckMain">
+      <div class="deck-empty" id="deckEmpty">
+        <img src="icon.svg" alt="" width="56" height="56">
+        <h2>Check a deck against your collection</h2>
+        <p>Copy a decklist from any website, paste it here, and see exactly which cards you still need.</p>
+        <button class="btn primary" id="emptyNewDeck">Paste a decklist</button>
+      </div>
+
+      <section class="deck-editor" id="deckEditor" hidden>
+        <h2 id="editorTitle">New deck</h2>
+        <input type="text" id="deckName" placeholder="Deck name (optional)" autocomplete="off" spellcheck="false">
+        <textarea id="deckText" spellcheck="false" placeholder="Paste a decklist here, for example:
+
+Legend:
+1 Viktor, Herald of the Arcane
+Champion:
+1 Viktor, Leader
+Main deck:
+3 Seal of Unity
+3x Stalwart Poro
+...
+Runes:
+12 Order Rune
+
+Card codes work too (OGN-265 OGN-246 …), as do Tabletop Simulator and Pixelborn deck codes."></textarea>
+        <div class="editor-actions">
+          <button class="btn" id="pasteBtn">
+            <svg viewBox="0 0 24 24"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1Zm1 2v2h4V4h-4ZM6 6v14h12V6h-2v2H8V6H6Z"/></svg>
+            Paste from clipboard
+          </button>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="cancelEdit">Cancel</button>
+          <button class="btn primary" id="checkDeck">Check against my collection</button>
+        </div>
+      </section>
+
+      <section class="deck-result" id="deckResult" hidden>
+        <div class="deck-head">
+          <div class="deck-title">
+            <h2 id="dkName"></h2>
+            <div class="deck-summary" id="dkSummary"></div>
+            <div class="deck-bar"><i id="dkBar"></i></div>
+          </div>
+          <div class="deck-actions">
+            <button class="btn primary" id="dkSaveImg" title="Save the 'still need' list as a PNG image">
+              <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v10.6l3.3-3.3 3 3 4.7-4.7 3 3V5H5Zm3.5 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+              Save image
+            </button>
+            <button class="btn" id="dkCopyImg" title="Copy the image to paste into a chat">Copy image</button>
+            <button class="btn" id="dkCopyText" title="Copy the missing cards as a text list">Copy list</button>
+            <div class="menu">
+              <button class="btn ghost icon" id="dkMenuBtn" title="More">
+                <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+              </button>
+              <div class="menu-pop" id="dkMenu">
+                <button id="dkEdit">Edit decklist</button>
+                <button id="dkRename">Rename deck</button>
+                <button id="dkAcquire">I bought the missing cards (add to collection)</button>
+                <hr>
+                <button id="dkDelete" class="danger">Delete deck</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="unknown bans" id="dkBans" hidden></div>
+        <div class="unknown" id="dkUnknown" hidden></div>
+
+        <div class="deck-section">
+          <h3 id="needTitle"></h3>
+          <div class="deck-grid" id="needGrid"></div>
+          <div class="all-done" id="allDone" hidden>
+            <b>You have every card for this deck.</b>
+            <span>Time to sleeve it up.</span>
+          </div>
+        </div>
+
+        <div class="deck-section">
+          <h3 id="haveTitle"></h3>
+          <div class="deck-grid have" id="haveGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="layout" id="viewCollection">
+    <aside class="side">
+      <section>
+        <h3>Sets</h3>
+        <div class="sets" id="sets"></div>
+      </section>
+
+      <section>
+        <h3 class="with-action">Locations <button class="link small" id="addLoc" title="Add a binder, box, deck…">+ Add</button></h3>
+        <div class="sets locs" id="locList"></div>
+      </section>
+
+      <section>
+        <h3>Show</h3>
+        <div class="seg" data-filter="owned">
+          <button data-v="">All</button>
+          <button data-v="owned">Owned</button>
+          <button data-v="missing">Missing</button>
+        </div>
+        <div class="seg small" data-filter="owned">
+          <button data-v="need" title="Fewer than 3 copies">Need playset</button>
+          <button data-v="extra" title="More than 3 copies">Tradeable</button>
+          <button data-v="banned" title="Cards on the ban list (including announced bans)">Banned</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Domain</h3>
+        <div class="chips" id="domainChips" data-filter="domains"></div>
+      </section>
+
+      <section>
+        <h3>Rarity</h3>
+        <div class="chips" id="rarityChips" data-filter="rarities"></div>
+      </section>
+
+      <section>
+        <h3>Type</h3>
+        <div class="chips" id="typeChips" data-filter="types"></div>
+      </section>
+
+      <section>
+        <h3>Printing</h3>
+        <div class="seg" data-filter="variant">
+          <button data-v="">All</button>
+          <button data-v="base">Base</button>
+          <button data-v="special">Special</button>
+        </div>
+      </section>
+
+      <section class="view-opts">
+        <label>Sort
+          <select id="sort">
+            <option value="set">Set &amp; number</option>
+            <option value="name">Name</option>
+            <option value="energy">Energy cost</option>
+            <option value="rarity">Rarity</option>
+            <option value="owned">Most owned</option>
+          </select>
+        </label>
+        <label>Card size
+          <input type="range" id="size" min="130" max="260" step="10">
+        </label>
+        <label class="check"><input type="checkbox" id="dim"> Dim cards I don't own</label>
+        <button class="link" id="reset">Reset filters</button>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="result-bar">
+        <span id="resultCount"></span><span id="imgProgress" class="img-progress" hidden></span>
+        <span class="hint" id="kbdHint">Click <b>+</b> / <b>−</b> or select a card and press <kbd>+</kbd> <kbd>−</kbd> <kbd>0–9</kbd> · <kbd>Ctrl+Z</kbd> undo</span>
+      </div>
+      <div class="scroller" id="scroller">
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden>
+          <p>No cards match these filters.</p>
+          <button class="btn" id="emptyReset">Reset filters</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="detail" id="detail">
+      <div class="detail-empty" id="detailEmpty">
+        <p>Select a card to see its details.</p>
+      </div>
+      <div class="detail-body" id="detailBody" hidden>
+        <div class="detail-art"><img id="dImg" alt=""></div>
+        <h2 id="dName"></h2>
+        <div class="detail-tags" id="dTags"></div>
+
+        <div class="big-counters">
+          <div class="big-ctr">
+            <span class="lbl">Copies owned</span>
+            <button data-d="-1" aria-label="Remove a copy">−</button>
+            <input type="text" inputmode="numeric" id="dQ" aria-label="Copies owned">
+            <button data-d="1" aria-label="Add a copy">+</button>
+          </div>
+        </div>
+
+        <div class="storage" id="dStorage">
+          <div class="storage-head">Stored in</div>
+          <div id="dLocRows"></div>
+          <select id="dLocAdd" aria-label="Store this card in a location"></select>
+        </div>
+
+        <div class="detail-stats" id="dStats"></div>
+        <div class="rules" id="dText"></div>
+        <p class="flavour" id="dFlavour"></p>
+        <dl class="dmeta" id="dMeta"></dl>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <div class="overlay" id="shortcuts" hidden>
+    <div class="dialog">
+      <h2>Keyboard shortcuts</h2>
+      <table>
+        <tr><td><kbd>/</kbd> or <kbd>Ctrl+F</kbd></td><td>Search</td></tr>
+        <tr><td><kbd>Enter</kbd> in search</td><td>Select the first result</td></tr>
+        <tr><td><kbd>Shift+Enter</kbd> in search</td><td>Add a copy of the first result</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move between cards</td></tr>
+        <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Add / remove a copy</td></tr>
+        <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Set the number of copies</td></tr>
+        <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo the last change</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Clear search / close</td></tr>
+      </table>
+      <button class="btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="firstRun" hidden>
+    <div class="dialog center">
+      <div class="spinner"></div>
+      <h2>Downloading the card database…</h2>
+      <p>This only happens once and takes about a minute.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="locations.js"></script>
+  <script src="decks.js"></script>
+</body>
+</html>

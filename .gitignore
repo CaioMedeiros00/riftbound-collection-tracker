@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Build output (recreated by build.py)
+build/pyinstaller/
+build/seed/
+dist/
+
+# Personal collection data (the app downloads card data on first launch)
+data/
+
+# Personal files
+Kaisa - still need.png
